@@ -5751,29 +5751,70 @@ const EnhebradoTab = ({ structures, focusId }) => {
                             y+=8;
 
                             if(enhEsq){
-                                /* Lonati: tabla Alimentador / Guía / Hilo (solo las guías con algo) */
-                                const filas = guiasLonati(enhEsq).filter(x=>enhGrid[x.key]);
-                                const cols=[{l:'ALIMENTADOR',w:30},{l:'GUÍA',w:16},{l:'HILO / TÍTULO',w:70},{l:'TORSIÓN',w:20},{l:'LOTE',w:CW-136}];
-                                y=checkPage(y,7+Math.min(filas.length,6)*6.5);
-                                sf('#7c2d12'); doc.rect(ML,y,CW,6.5,'F');
-                                let cx=ML; cols.forEach(c=>{ B(6.5,'#fed7aa'); doc.text(c.l,cx+2,y+4.5); cx+=c.w; });
-                                y+=6.5;
-                                filas.forEach((x,ri)=>{
-                                    y=checkPage(y,6.5);
-                                    const h=enhGrid[x.key];
-                                    sf(ri%2===0?'#1a0500':'#220800'); doc.rect(ML,y,CW,6.5,'F');
-                                    const vals=[x.al.lbl+(x.al.sub?' ('+x.al.sub+')':''), x.guia+(x.alterno?' /':''),
-                                        h.texto||h.titulo||h.nombre||'', h.texto?'':(h.torsion||'—'), h.texto?'':(h.lote||'')];
-                                    cx=ML;
-                                    cols.forEach((c,ci)=>{
-                                        if(ci===2) B(7.5, h.texto?'#facc15':(hcMap[h.titulo]||'#e2e8f0')); else if(ci===0) B(7.5,'#fb923c'); else N(7,'#d1d5db');
-                                        const t=String(vals[ci]); const max=Math.floor(c.w/2);
-                                        doc.text(t.length>max?t.slice(0,max-1)+'…':t, cx+2, y+4.5);
-                                        cx+=c.w;
+                                /* Lonati: el mismo dibujo de la pantalla — alimentadores alrededor de la máquina */
+                                const E=LONATI_ESQ[enhEsq];
+                                const AR=E.areas.match(/"[^"]+"/g).map(r=>r.replace(/"/g,'').trim().split(/\s+/));
+                                const nR=AR.length, nC=AR[0].length, GAP=3, SLOT=5.6, HDR=7;
+                                const cW=(CW-GAP*(nC-1))/nC;
+                                const box=a=>{ let r0=99,r1=-1,c0=99,c1=-1; AR.forEach((row,ri)=>row.forEach((n,ci)=>{ if(n===a){r0=Math.min(r0,ri);r1=Math.max(r1,ri);c0=Math.min(c0,ci);c1=Math.max(c1,ci);} })); return {r0,r1,c0,c1}; };
+                                const need=al=>HDR+al.n*SLOT+2;
+                                // alto de cada fila: primero los bloques de una fila, luego se reparte lo que falte a los que ocupan varias
+                                const rowH=new Array(nR).fill(0);
+                                E.alims.forEach(al=>{ const b=box(al.area); if(b.r0===b.r1) rowH[b.r0]=Math.max(rowH[b.r0],need(al)); });
+                                E.alims.forEach(al=>{ const b=box(al.area); if(b.r0===b.r1) return;
+                                    let sum=0; for(let r=b.r0;r<=b.r1;r++) sum+=rowH[r];
+                                    sum+=GAP*(b.r1-b.r0);
+                                    const def=need(al)-sum; if(def>0){ const k=b.r1-b.r0+1; for(let r=b.r0;r<=b.r1;r++) rowH[r]+=def/k; } });
+                                for(let r=0;r<nR;r++) if(!rowH[r]) rowH[r]=14;
+                                const totH=rowH.reduce((a,b)=>a+b,0)+GAP*(nR-1);
+                                y=checkPage(y,totH+4);
+                                const y0=y;
+                                const rect=a=>{ const b=box(a); let yy=y0; for(let r=0;r<b.r0;r++) yy+=rowH[r]+GAP;
+                                    let hh=GAP*(b.r1-b.r0); for(let r=b.r0;r<=b.r1;r++) hh+=rowH[r];
+                                    return {x:ML+b.c0*(cW+GAP), y:yy, w:cW*(b.c1-b.c0+1)+GAP*(b.c1-b.c0), h:hh}; };
+                                // maquina al centro
+                                const cr=rect('circ');
+                                const rx=Math.min(cr.w/2-3, 38), ry=Math.min(cr.h/2-3, rx*0.74);
+                                doc.setFillColor(12,74,110); doc.ellipse(cr.x+cr.w/2, cr.y+cr.h/2, rx+1, ry+1, 'F');
+                                sf('#7dd3fc'); doc.ellipse(cr.x+cr.w/2, cr.y+cr.h/2, rx, ry, 'F');
+                                sf('#e0f2fe'); doc.ellipse(cr.x+cr.w/2, cr.y+cr.h/2, rx*0.62, ry*0.62, 'F');
+                                B(13,'#0c4a6e'); doc.text('LONATI', cr.x+cr.w/2, cr.y+cr.h/2+1, {align:'center'});
+                                B(6.5,'#075985'); doc.text(E.corto, cr.x+cr.w/2, cr.y+cr.h/2+5.5, {align:'center'});
+                                // celda de una guia
+                                const celda=(h,x,yy,w)=>{
+                                    const hh=SLOT-1.2;
+                                    if(!h){ sd('#334155'); doc.setLineWidth(0.15); doc.setLineDashPattern([0.6,0.6],0); doc.roundedRect(x,yy,w,hh,1,1,'D'); doc.setLineDashPattern([],0);
+                                        N(6.5,'#475569'); doc.text('—', x+2, yy+hh/2+1.1); return; }
+                                    if(h.texto){ sf('#1f1a0a'); doc.roundedRect(x,yy,w,hh,1,1,'F'); B(6.5,'#facc15'); doc.text(String(h.texto).slice(0,Math.floor(w/1.6)), x+2, yy+hh/2+1.1); return; }
+                                    const col=hcMap[h.titulo]||'#e2e8f0'; sf(col); doc.roundedRect(x,yy,w,hh,1,1,'F');
+                                    const bw=h.torsion?4.2:0;
+                                    B(6.5,'#0a0e1a'); const t=h.titulo||h.nombre||''; const max=Math.floor((w-bw-2)/1.45);
+                                    doc.text(t.length>max?t.slice(0,max-1)+'…':t, x+1.6, yy+hh/2+1.1);
+                                    if(h.torsion){ sf('#0a0e1a'); doc.roundedRect(x+w-bw-0.6,yy+0.6,bw,hh-1.2,1,1,'F');
+                                        B(6.5,h.torsion==='S'?'#93c5fd':'#fca5a5'); doc.text(h.torsion, x+w-bw/2-0.6, yy+hh/2+1.1, {align:'center'}); }
+                                };
+                                // bloques de alimentadores
+                                E.alims.forEach(al=>{
+                                    const R=rect(al.area);
+                                    sf('#111827'); doc.roundedRect(R.x,R.y,R.w,R.h,2,2,'F');
+                                    sd('#1e3a5f'); doc.setLineWidth(0.3); doc.roundedRect(R.x,R.y,R.w,R.h,2,2,'D');
+                                    sf('#3b82f6'); doc.roundedRect(R.x+2,R.y+1.6,7,4.4,1,1,'F');
+                                    B(7.5,'#ffffff'); doc.text(al.lbl, R.x+5.5, R.y+4.9, {align:'center'});
+                                    B(6.2,'#93c5fd'); doc.text('ALIMENTADOR '+al.lbl+(al.sub?' · '+al.sub.toUpperCase():''), R.x+11, R.y+4.8);
+                                    const gs=[]; for(let g=1;g<=al.n;g++) gs.push(g); if(al.desc) gs.reverse();
+                                    gs.forEach((g,gi)=>{
+                                        const yy=R.y+HDR+gi*SLOT, k=E.pref+al.k+'_'+g;
+                                        N(6,'#6b7280'); doc.text(g+'-', R.x+5.5, yy+SLOT/2+0.6, {align:'right'});
+                                        const x0=R.x+6.5, wTot=R.w-8.5;
+                                        if(al.alt&&al.alt.indexOf(g)>=0){
+                                            const w1=(wTot-3)/2;
+                                            celda(enhGrid[k],x0,yy,w1);
+                                            B(7,'#4b5563'); doc.text('/', x0+w1+1.5, yy+SLOT/2+0.6, {align:'center'});
+                                            celda(enhGrid[k+'b'],x0+w1+3,yy,w1);
+                                        } else celda(enhGrid[k],x0,yy,wTot);
                                     });
-                                    y+=6.5;
                                 });
-                                y+=5;
+                                y=y0+totH+5;
                             } else {
                             /* ── MATRIX: decide portrait vs landscape ── */
                             const ghArr=[]; for(let i=1;i<=enhGH;i++) ghArr.push(i);
