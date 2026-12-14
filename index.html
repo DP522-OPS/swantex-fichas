@@ -5341,14 +5341,17 @@ const EnhebradoTab = ({ structures, focusId }) => {
                         doc.setFont('helvetica','bold'); doc.setFontSize(5.5); setTxt('#ffffff');
                         doc.text(s.status, PW-MR-11, y+13.5, {align:'center'});
 
-                        y += 17;
+                        y += 23;
 
                         // ════════════════════════════════
-                        // NOMBRE PRENDA
+                        // NOMBRE PRENDA (debajo de la barra, sin taparse; si es largo baja de tamaño y parte en 2 líneas)
                         // ════════════════════════════════
+                        const nomPrenda = (s.nombrePrenda||'SIN NOMBRE').toUpperCase();
                         doc.setFont('helvetica','bold'); doc.setFontSize(16); setTxt('#111111');
-                        doc.text((s.nombrePrenda||'SIN NOMBRE').toUpperCase(), ML, y);
-                        y += 5;
+                        let nomLineas = doc.splitTextToSize(nomPrenda, CW - 2);
+                        if (nomLineas.length > 1) { doc.setFontSize(13); nomLineas = doc.splitTextToSize(nomPrenda, CW - 2).slice(0, 2); }
+                        nomLineas.forEach((ln, li) => doc.text(ln, ML, y + li*5.5));
+                        y += (nomLineas.length-1)*5.5 + 5;
                         if (s.header.referencia) {
                             doc.setFont('helvetica','normal'); doc.setFontSize(7); setTxt('#6b7280');
                             doc.text('REF: '+s.header.referencia, ML, y);
@@ -5381,7 +5384,15 @@ const EnhebradoTab = ({ structures, focusId }) => {
                             doc.setFont('helvetica','normal'); doc.setFontSize(6); setTxt('#9ca3af');
                             doc.text(p[0].toUpperCase(), bx+2.5, by+3.5);
                             doc.setFont('helvetica','bold'); doc.setFontSize(8); setTxt('#111111');
-                            doc.text(String(p[1]), bx+2.5, by+7.5);
+                            const val = String(p[1]);
+                            if (doc.getTextWidth(val) > boxW - 4) {
+                                // Texto largo (p. ej. varias máquinas): letra más pequeña y hasta 2 líneas dentro del cuadro
+                                doc.setFontSize(6);
+                                const vl = doc.splitTextToSize(val, boxW - 4).slice(0, 2);
+                                vl.forEach((ln, li) => doc.text(ln, bx+2.5, by + (vl.length>1 ? 5.6 : 7.2) + li*2.4));
+                            } else {
+                                doc.text(val, bx+2.5, by+7.5);
+                            }
                         });
                         const paramRows = Math.ceil(params.length/cols4);
                         y += paramRows*boxH + 5;
