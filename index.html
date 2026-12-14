@@ -1290,7 +1290,7 @@
     const HILOS_DB = [
         // ── Nylon Texturizado ──────────────────────────────────────────
         { tipo:'Nylon Tex', titulo:'Nylon TEX 70/68',        dtex:70,  lote:'DJC706830',  itemS:'9451', itemZ:'9452', proveedor:'Fujian' },
-        { tipo:'Nylon Tex', titulo:'Nylon TEX 40/34',        dtex:40,  lote:'DFE403439',  itemS:'9453', itemZ:'9454', proveedor:'Fujian' },
+        { tipo:'Nylon Tex', titulo:'Nylon TEX 44/34',        dtex:40,  lote:'DFE403439',  itemS:'9453', itemZ:'9454', proveedor:'Fujian' },
         { tipo:'Nylon Tex', titulo:'Nylon 100/96',           dtex:100, lote:'DFE1009636', itemS:'9445', itemZ:'9446', proveedor:'Fujian' },
         { tipo:'Nylon Tex', titulo:'Nylon 40/34 – 50/72',    dtex:45,  lote:'04-224',     itemS:'7091', itemZ:'7092', proveedor:'Fujian' },
         { tipo:'Nylon Tex', titulo:'Nylon 22/7 TX',          dtex:22,  lote:'DFE20718',   itemS:'9457', itemZ:'9458', proveedor:'Fujian' },
@@ -1315,7 +1315,7 @@
         { tipo:'Lycra', titulo:'Lycra 22-40-34', denNucleo:22, dtexCob:40, dtex:46.97, lote:'05-978', itemS:'2414', itemZ:'2415', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 22-70-68', denNucleo:22, dtexCob:70, dtex:76.97, lote:'05-969', itemS:'9545', itemZ:'9546', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 78-22-7',  denNucleo:78, dtexCob:22, dtex:49.21, lote:'05-972', itemS:'5899', itemZ:'6532', proveedor:'Fujian' },
-        { tipo:'Lycra', titulo:'Lycra 40-22-7',  denNucleo:40, dtexCob:22, dtex:34.71, lote:'05-934', itemS:'1114', itemZ:'1115', proveedor:'Fujian' },
+        { tipo:'Lycra', titulo:'Lycra 44-22-7',  denNucleo:40, dtexCob:22, dtex:34.71, lote:'05-934', itemS:'1114', itemZ:'1115', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 44-44-34', denNucleo:44, dtexCob:44, dtex:57.97, lote:'05-982', itemS:'6020', itemZ:'6048', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 140-70-68', denNucleo:140, dtexCob:70, dtex:114.44, lote:'05-980', itemS:'9564', itemZ:'9565', proveedor:'Fujian' },
         // Spandex desnudo — % DECLARADO MANUAL según zona de la prenda
@@ -1341,6 +1341,22 @@
         'Poliester':  'Poliéster',
         'Modal':      'Modal',
         'Jaspe':      'Poliamida/Poliéster',
+    };
+
+    // Títulos renombrados en el catálogo: las fichas guardadas con el nombre viejo se pasan al nuevo
+    const TITULO_NUEVO = { 'Nylon Tex|Nylon TEX 40/34':'Nylon TEX 44/34', 'Lycra|Lycra 40-22-7':'Lycra 44-22-7' };
+    const normTitulos = (lista) => {
+        let cambio = false;
+        const out = lista.map(st => {
+            if (!st || !Array.isArray(st.fibras)) return st;
+            let c = false;
+            const fibras = st.fibras.map(f => {
+                const n = f && TITULO_NUEVO[f.nombre + '|' + f.titulo];
+                if (!n) return f; c = true; return { ...f, titulo: n };
+            });
+            if (!c) return st; cambio = true; return { ...st, fibras };
+        });
+        return cambio ? out : lista;
     };
 
     // Nombre en la etiqueta: el del hilo si lo trae (ej. Lurex = Metalizado), si no el del tipo
@@ -4913,7 +4929,12 @@ const EnhebradoTab = ({ structures, focusId }) => {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) { setStructures(parsed); return; }
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const n = normTitulos(parsed);
+                        setStructures(n);
+                        if (n !== parsed) try { localStorage.setItem(STORAGE_KEY, JSON.stringify(n)); } catch(_) {}
+                        return;
+                    }
                 }
             } catch(e) {}
             setStructures([newStructure()]);
@@ -4928,7 +4949,7 @@ const EnhebradoTab = ({ structures, focusId }) => {
         useEffect(() => {
             const h = (e) => {
                 if (e.key !== STORAGE_KEY || e.newValue == null || window.__swantex_modo_aprobacion) return;
-                try { const p = JSON.parse(e.newValue); if (Array.isArray(p)) setStructures(p); } catch(_) {}
+                try { const p = JSON.parse(e.newValue); if (Array.isArray(p)) setStructures(normTitulos(p)); } catch(_) {}
             };
             window.addEventListener('storage', h);
             return () => window.removeEventListener('storage', h);
