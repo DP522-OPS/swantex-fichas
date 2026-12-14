@@ -1300,7 +1300,7 @@
         { tipo:'Nylon Tex', titulo:'Nylon 160/136',          dtex:160, lote:'D160136247F', itemS:'9597', itemZ:'', paralelo:true, proveedor:'Xiamen' },
         { tipo:'Nylon Tex', titulo:'Nylon 160/136',          dtex:160, lote:'F160136230F', itemS:'9597', itemZ:'', paralelo:true, proveedor:'Xiamen' },
         // Body Fresh — va en Nylon Tex, 40 dtex directo, % fijo 5% (refuerzo entrepierna)
-        { tipo:'Nylon Tex', titulo:'Nylon Body Fresh 40/40', dtex:40,  esBodyFresh:true, pctFijo:5, lote:'BF40001', itemS:'BF001', itemZ:'', proveedor:'Nylin' },
+        { tipo:'Nylon Tex', titulo:'Nylon Body Fresh 40/40', dtex:40,  esBodyFresh:true, pctFijo:5, lote:'74418', itemS:'8588', itemZ:'8589', proveedor:'Nilit' },
         // ── Nylon Rígido (sin torsión) ────────────────────────────────
         { tipo:'Nylon Rig', titulo:'Nylon Rígido 70/68',     dtex:70,  lote:'FJB706806',  itemS:'2215', itemZ:'', proveedor:'Fujian' },
         { tipo:'Nylon Rig', titulo:'Nylon Rígido 40/34',     dtex:40,  lote:'FJE403405',  itemS:'9784', itemZ:'', proveedor:'Fujian' },
@@ -1312,9 +1312,9 @@
         { tipo:'Lycra', titulo:'Lycra 22-22-7',  denNucleo:22, dtexCob:22, dtex:28.97, lote:'05-958', itemS:'6085', itemZ:'6086', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 22-22-7',  denNucleo:22, dtexCob:22, dtex:28.97, lote:'05-973', itemS:'2377', itemZ:'2378', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 22-22-7',  denNucleo:22, dtexCob:22, dtex:28.97, lote:'05-974', itemS:'2379', itemZ:'2380', proveedor:'Fujian' },
-        { tipo:'Lycra', titulo:'Lycra 22-40-34', denNucleo:22, dtexCob:40, dtex:46.97, lote:'05-981', itemS:'6056', itemZ:'6057', proveedor:'Fujian' },
-        { tipo:'Lycra', titulo:'Lycra 22-40-34', denNucleo:22, dtexCob:40, dtex:46.97, lote:'05-978', itemS:'2414', itemZ:'2415', proveedor:'Fujian' },
-        { tipo:'Lycra', titulo:'Lycra 22-70-68', denNucleo:22, dtexCob:70, dtex:76.97, lote:'05-969', itemS:'9545', itemZ:'9546', proveedor:'Fujian' },
+        { tipo:'Lycra', titulo:'Lycra 22-44-34', denNucleo:22, dtexCob:40, dtex:46.97, lote:'05-981', itemS:'6056', itemZ:'6057', proveedor:'Fujian' },
+        { tipo:'Lycra', titulo:'Lycra 22-44-34', denNucleo:22, dtexCob:40, dtex:46.97, lote:'05-978', itemS:'2414', itemZ:'2415', proveedor:'Fujian' },
+        { tipo:'Lycra', titulo:'Lycra 22-78-68', denNucleo:22, dtexCob:70, dtex:76.97, lote:'05-969', itemS:'9545', itemZ:'9546', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 70-40-12', denNucleo:70, dtexCob:40, dtex:62.22, lote:'05-967', itemS:'6128', itemZ:'6129', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 78-22-7',  denNucleo:78, dtexCob:22, dtex:49.21, lote:'05-972', itemS:'5899', itemZ:'6532', proveedor:'Fujian' },
         { tipo:'Lycra', titulo:'Lycra 44-22-7',  denNucleo:40, dtexCob:22, dtex:34.71, lote:'05-934', itemS:'1114', itemZ:'1115', proveedor:'Fujian' },
@@ -1346,7 +1346,7 @@
     };
 
     // Títulos renombrados en el catálogo: las fichas guardadas con el nombre viejo se pasan al nuevo
-    const TITULO_NUEVO = { 'Nylon Tex|Nylon TEX 40/34':'Nylon TEX 44/34', 'Lycra|Lycra 40-22-7':'Lycra 44-22-7' };
+    const TITULO_NUEVO = { 'Nylon Tex|Nylon TEX 40/34':'Nylon TEX 44/34', 'Lycra|Lycra 40-22-7':'Lycra 44-22-7', 'Lycra|Lycra 22-40-34':'Lycra 22-44-34', 'Lycra|Lycra 22-70-68':'Lycra 22-78-68' };
     const normTitulos = (lista) => {
         let cambio = false;
         const out = lista.map(st => {
